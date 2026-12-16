@@ -1,0 +1,8 @@
+node_modules/
+dist/
+tests/.output/
+tests/.report/
+*.log
+.env
+.env.*
+.claude/settings.local.json

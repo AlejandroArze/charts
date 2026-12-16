@@ -1,0 +1,28 @@
+{
+  "name": "outliners-charts",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Outliners Charts: plataforma personal de análisis técnico (Vela + PineTS), uso personal.",
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "dev": "vite --port 5173 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --port 5173 --strictPort",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource-variable/montserrat": "5.3.1",
+    "@luxalgo/vela": "0.11.3",
+    "@luxalgo/vela-pinets": "0.3.6",
+    "monaco-editor": "0.58.0",
+    "pinets": "0.13.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@types/node": "24.19.5",
+    "typescript": "5.9.3",
+    "vite": "8.4.4"
+  }
+}

@@ -1,0 +1,1034 @@
+html,
+body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+    background: #041111;
+    font-family: 'Montserrat Variable', Montserrat, 'Segoe UI', system-ui, sans-serif;
+}
+
+#app {
+    position: fixed;
+    inset: 0;
+}
+
+/* ── Boot splash: brandbook 2025, white logo on the brand gradient ─────────────────── */
+#oc-splash {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: grid;
+    place-items: center;
+    background:
+        radial-gradient(75% 95% at 20% 0%, rgba(37, 160, 145, 0.55) 0%, rgba(37, 160, 145, 0) 70%),
+        radial-gradient(65% 75% at 100% 100%, rgba(2, 114, 104, 0.6) 0%, rgba(2, 114, 104, 0) 70%),
+        #041111;
+    color: #ffffff;
+    font: 500 14px/1.4 'Montserrat Variable', Montserrat, 'Segoe UI', system-ui, sans-serif;
+    transition: opacity 0.35s ease;
+}
+.oc-splash-inner {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+}
+.oc-splash-logo {
+    width: 170px;
+    height: auto;
+    /* Protection margin from the brandbook: one «O» height clear of anything else. */
+    margin-bottom: 10px;
+}
+.oc-splash-title {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.55em;
+    /* The tracking adds space after the last letter too: pad the start so it stays centred. */
+    padding-left: 0.55em;
+    text-transform: uppercase;
+    color: #51dfc5;
+}
+.oc-splash-bar {
+    position: relative;
+    width: 140px;
+    height: 2px;
+    margin-top: 8px;
+    border-radius: 2px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.14);
+}
+.oc-splash-bar::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 40%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #25a091, #51dfc5);
+    animation: oc-load 1.1s ease-in-out infinite;
+}
+.oc-splash-sub {
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 13px;
+}
+@keyframes oc-load {
+    from {
+        transform: translateX(-100%);
+    }
+    to {
+        transform: translateX(250%);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .oc-splash-bar::after {
+        animation: none;
+        width: 100%;
+        opacity: 0.6;
+    }
+}
+
+/* ══ Outliners Charts components (inherit Vela theme tokens: --vela-*) ═══════════════ */
+:root {
+    /* Brandbook 2025: #25A091 green and the gradient's mint end. */
+    --oc-accent: #25a091;
+    --oc-accent-2: #51dfc5;
+    --oc-up: var(--vela-up, #22c55e);
+    --oc-down: var(--vela-down, #ef4444);
+    --oc-warn: #f59e0b;
+}
+[data-oc-theme='light'] body,
+html[data-oc-theme='light'] body {
+    background: #ffffff;
+}
+.oc-icon {
+    display: inline-flex;
+    width: 16px;
+    height: 16px;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex: none;
+}
+.oc-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--vela-border, #262c40);
+    border-radius: var(--vela-radius-sm, 6px);
+    background: var(--vela-surface, #121725);
+    color: var(--vela-fg, #e6e9f2);
+    font: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.12s, border-color 0.12s, color 0.12s;
+}
+.oc-btn:hover {
+    background: var(--vela-hover, #1b2133);
+    border-color: var(--vela-border-strong, #34405e);
+}
+.oc-btn:focus-visible {
+    outline: 2px solid var(--vela-focus, var(--oc-accent));
+    outline-offset: 1px;
+}
+.oc-btn.on,
+.oc-btn.oc-star.on {
+    color: #fbbf24;
+}
+.oc-btn-primary {
+    background: var(--vela-accent, var(--oc-accent));
+    border-color: transparent;
+    color: #fff;
+}
+.oc-btn-primary:hover {
+    background: var(--vela-accent-bright, #2eb5a3);
+    border-color: transparent;
+}
+.oc-btn-danger {
+    background: #c2273a;
+    border-color: transparent;
+    color: #fff;
+}
+.oc-btn-danger:hover {
+    background: #dc2f44;
+}
+.oc-btn-danger-ghost:hover {
+    color: var(--oc-down);
+}
+.oc-btn-ai {
+    background: linear-gradient(90deg, rgba(37, 160, 145, 0.32), rgba(81, 223, 197, 0.16));
+    border-color: rgba(81, 223, 197, 0.45);
+}
+.oc-star {
+    border: 0;
+    background: transparent;
+    padding: 0 4px;
+    color: var(--vela-fg-faint, #59617a);
+}
+.oc-input,
+.oc-select {
+    height: 28px;
+    min-width: 0;
+    padding: 0 8px;
+    border: 1px solid var(--vela-border, #262c40);
+    border-radius: var(--vela-radius-sm, 6px);
+    background: var(--vela-surface-sunken, #0b0f1a);
+    color: var(--vela-fg, #e6e9f2);
+    font: inherit;
+    font-size: 12.5px;
+}
+textarea.oc-input {
+    height: auto;
+    padding: 6px 8px;
+    resize: vertical;
+}
+.oc-input:focus,
+.oc-select:focus {
+    outline: none;
+    border-color: var(--vela-accent, var(--oc-accent));
+    box-shadow: 0 0 0 2px var(--vela-focus-soft, rgba(37, 160, 145, 0.25));
+}
+.oc-muted {
+    color: var(--vela-fg-muted, #8a93ad);
+}
+.oc-badge {
+    display: inline-block;
+    padding: 0 6px;
+    border-radius: 9px;
+    background: var(--vela-hover, #1b2133);
+    color: var(--vela-fg-muted, #8a93ad);
+    font-size: 10.5px;
+    line-height: 16px;
+    margin-left: 6px;
+}
+.up {
+    color: var(--oc-up);
+}
+.down {
+    color: var(--oc-down);
+}
+
+/* panels */
+.oc-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+    height: 100%;
+    box-sizing: border-box;
+    overflow: auto;
+    font-size: 12.5px;
+    color: var(--vela-fg, #e6e9f2);
+}
+.oc-panel-tools {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.oc-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+.oc-row > .oc-input,
+.oc-row > .oc-select {
+    flex: 1;
+}
+.oc-wrap {
+    flex-wrap: wrap;
+}
+.oc-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.oc-empty {
+    padding: 14px 8px;
+    color: var(--vela-fg-muted, #8a93ad);
+    text-align: center;
+    line-height: 1.45;
+}
+.oc-note {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    padding: 8px;
+    border-radius: 8px;
+    background: rgba(245, 158, 11, 0.08);
+    color: var(--vela-fg-muted, #a9b0c4);
+    line-height: 1.4;
+    font-size: 11.5px;
+}
+.oc-sub {
+    margin: 6px 0 0;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--vela-fg-muted, #8a93ad);
+}
+.oc-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--vela-fg-muted, #8a93ad);
+}
+.oc-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 340px;
+    line-height: 1.45;
+}
+.oc-check {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    color: var(--vela-fg-muted, #a9b0c4);
+}
+.oc-dialog-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+}
+.oc-dialog-text {
+    max-width: 440px;
+    line-height: 1.5;
+}
+.oc-consent {
+    max-width: 520px;
+    line-height: 1.5;
+}
+.oc-consent ul {
+    padding-left: 18px;
+}
+.oc-panel-head-select {
+    max-width: 180px;
+}
+.oc-pick {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: min(560px, 80vw);
+}
+.oc-pick-list {
+    max-height: 50vh;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+}
+.oc-pick-row {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 8px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+}
+.oc-pick-row:hover {
+    background: var(--vela-hover, #1b2133);
+}
+.oc-pick-detail {
+    font-size: 11px;
+    color: var(--vela-fg-muted, #8a93ad);
+}
+
+/* about */
+.oc-about {
+    max-width: 520px;
+    line-height: 1.5;
+}
+.oc-about-head {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+.oc-about-head small {
+    display: block;
+    color: var(--vela-fg-muted, #8a93ad);
+}
+.oc-about-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: url('/favicon.svg') center/contain no-repeat;
+}
+.oc-kv {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+}
+.oc-kv td {
+    padding: 4px 6px;
+    border-bottom: 1px solid var(--vela-border-faint, #1a2030);
+}
+.oc-kv td:first-child {
+    color: var(--vela-fg-muted, #8a93ad);
+}
+.oc-about a {
+    color: var(--vela-accent, var(--oc-accent));
+}
+
+/* status pill */
+[data-action-id='oc.status'].oc-status {
+    gap: 6px;
+    font-size: 12px;
+}
+.oc-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #6b7394;
+    flex: none;
+}
+.oc-status[data-level='live'] .oc-status-dot {
+    background: var(--oc-up);
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
+    animation: oc-pulse 2s ease-in-out infinite;
+}
+.oc-status[data-level='delayed'] .oc-status-dot {
+    background: var(--oc-warn);
+}
+.oc-status[data-level='offline'] .oc-status-dot {
+    background: var(--oc-down);
+}
+@keyframes oc-pulse {
+    50% {
+        box-shadow: 0 0 0 5px rgba(34, 197, 94, 0.05);
+    }
+}
+
+/* editor strip */
+.oc-editor {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 160px;
+    border-top: 1px solid var(--vela-border, #262c40);
+    background: var(--vela-bg, #0b0e17);
+    color: var(--vela-fg, #e6e9f2);
+    font-size: 12.5px;
+}
+.oc-ed-resize {
+    position: absolute;
+    top: -3px;
+    left: 0;
+    right: 0;
+    height: 6px;
+    cursor: ns-resize;
+    z-index: 2;
+}
+.oc-ed-resize:hover {
+    background: var(--vela-accent, var(--oc-accent));
+    opacity: 0.5;
+}
+.oc-ed-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    align-items: center;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--vela-border-faint, #1a2030);
+}
+.oc-ed-group {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+}
+.oc-ed-right {
+    margin-left: auto;
+}
+.oc-ed-name {
+    font-weight: 600;
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.oc-ed-dirty {
+    color: var(--oc-warn);
+    font-size: 10px;
+}
+.oc-ed-link {
+    font-size: 11px;
+    color: var(--vela-fg-faint, #59617a);
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.oc-ed-link.on {
+    color: var(--oc-up);
+}
+.oc-ed-main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 32%);
+    min-height: 0;
+}
+.oc-ed-code {
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+}
+.oc-ed-loading {
+    padding: 16px;
+    color: var(--vela-fg-muted, #8a93ad);
+}
+.oc-ed-fallback {
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    border: 0;
+    resize: none;
+    background: transparent;
+    color: inherit;
+    font: 13px/1.5 Consolas, monospace;
+    padding: 8px;
+}
+.oc-ed-console {
+    border-left: 1px solid var(--vela-border-faint, #1a2030);
+    overflow: auto;
+    padding: 6px 8px;
+    font: 12px/1.45 'Cascadia Code', Consolas, monospace;
+    background: var(--vela-surface-sunken, #090c15);
+}
+.oc-log {
+    display: flex;
+    gap: 8px;
+    padding: 2px 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+.oc-log-time {
+    color: var(--vela-fg-faint, #59617a);
+    flex: none;
+}
+.oc-log-ok {
+    color: var(--oc-up);
+}
+.oc-log-warn {
+    color: var(--oc-warn);
+}
+.oc-log-error {
+    color: #ff6b7a;
+}
+
+/* indicator picker */
+.vela-dialog.oc-picker-dialog {
+    width: min(880px, 94vw);
+    max-width: 94vw;
+}
+.oc-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    height: min(560px, 72vh);
+}
+.oc-picker-search {
+    height: 34px;
+    font-size: 13.5px;
+}
+.oc-picker-main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr);
+    gap: 10px;
+    min-height: 0;
+}
+.oc-picker-cats {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overflow: auto;
+    border-right: 1px solid var(--vela-border-faint, #1a2030);
+    padding-right: 8px;
+}
+.oc-picker-cat {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    padding: 7px 8px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--vela-fg-muted, #a9b0c4);
+    font: inherit;
+    font-size: 12.5px;
+    text-align: left;
+    cursor: pointer;
+}
+.oc-picker-cat:hover {
+    background: var(--vela-hover, #1b2133);
+}
+.oc-picker-cat[aria-selected='true'] {
+    background: rgba(37, 160, 145, 0.22);
+    color: var(--vela-fg-bright, var(--vela-fg, #fff));
+}
+.oc-picker-cat .oc-badge {
+    margin-left: auto;
+}
+.oc-picker-list {
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+}
+.oc-picker-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 6px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.oc-picker-row.oc-static {
+    cursor: default;
+}
+.oc-picker-row:hover {
+    background: var(--vela-hover, #1b2133);
+}
+.oc-picker-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.oc-picker-row .oc-muted {
+    font-size: 11px;
+}
+
+/* library */
+.oc-lib-row {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px;
+    border: 1px solid var(--vela-border-faint, #1a2030);
+    border-radius: 8px;
+    margin-bottom: 6px;
+}
+.oc-lib-row:hover {
+    border-color: var(--vela-border, #262c40);
+}
+.oc-lib-head {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+}
+.oc-lib-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 6px;
+}
+.oc-lib-desc {
+    color: var(--vela-fg-muted, #a9b0c4);
+    line-height: 1.4;
+}
+.oc-lib-meta,
+.oc-lib-lang {
+    font-size: 10.5px;
+    color: var(--vela-fg-faint, #59617a);
+}
+.oc-lib-lang {
+    position: absolute;
+    right: 8px;
+    top: 10px;
+}
+.oc-lib-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+.oc-lib-actions .oc-btn {
+    height: 24px;
+    padding: 0 7px;
+    font-size: 11.5px;
+}
+
+/* watchlist */
+.oc-suggest-wrap {
+    position: relative;
+}
+.oc-suggest {
+    position: absolute;
+    top: 30px;
+    left: 0;
+    right: 0;
+    z-index: 30;
+    max-height: 300px;
+    overflow: auto;
+    background: var(--vela-surface-elev, #151b2b);
+    border-radius: 8px;
+    box-shadow: var(--vela-shadow, 0 8px 24px rgba(0, 0, 0, 0.4));
+}
+.oc-suggest:empty {
+    display: none;
+}
+.oc-suggest-item {
+    display: flex;
+    width: 100%;
+    gap: 8px;
+    justify-content: space-between;
+    padding: 6px 10px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    text-align: left;
+}
+.oc-suggest-item:hover {
+    background: var(--vela-hover, #1b2133);
+}
+.oc-watch-head,
+.oc-watch-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 64px;
+    gap: 6px;
+    align-items: center;
+}
+.oc-watch-head {
+    padding: 0 6px;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    color: var(--vela-fg-faint, #59617a);
+}
+.oc-watch-head span:not(:first-child),
+.oc-watch-row .oc-price,
+.oc-watch-row .oc-chg {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+.oc-watch-row {
+    position: relative;
+    padding: 5px 6px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.oc-watch-row:hover {
+    background: var(--vela-hover, #1b2133);
+}
+.oc-watch-row.active {
+    background: rgba(37, 160, 145, 0.16);
+    box-shadow: inset 2px 0 0 var(--vela-accent, var(--oc-accent));
+}
+.oc-watch-sym {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+}
+.oc-watch-name {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+.oc-watch-name b,
+.oc-watch-name small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.oc-watch-name small {
+    font-size: 10px;
+    color: var(--vela-fg-faint, #59617a);
+}
+.oc-price.tick-up {
+    animation: oc-tick-up 0.8s ease;
+}
+.oc-price.tick-down {
+    animation: oc-tick-down 0.8s ease;
+}
+@keyframes oc-tick-up {
+    from {
+        color: var(--oc-up);
+    }
+}
+@keyframes oc-tick-down {
+    from {
+        color: var(--oc-down);
+    }
+}
+.oc-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #3b4460;
+    flex: none;
+}
+.oc-dot.live {
+    background: var(--oc-up);
+}
+.oc-dot.stale {
+    background: var(--oc-warn);
+}
+.oc-row-actions {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: none;
+    gap: 2px;
+    background: var(--vela-surface-elev, #151b2b);
+    border-radius: 6px;
+    padding: 2px;
+}
+.oc-watch-row:hover .oc-row-actions {
+    display: flex;
+}
+.oc-row-actions.show {
+    position: static;
+    transform: none;
+    display: flex;
+    background: transparent;
+    padding: 0;
+}
+.oc-row-actions .oc-btn {
+    height: 22px;
+    padding: 0 6px;
+    font-size: 11px;
+}
+.oc-watch-foot {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.oc-sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    font-size: 11px;
+    color: var(--vela-fg-muted, #8a93ad);
+}
+.oc-src {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+}
+.oc-src.live .oc-dot {
+    background: var(--oc-up);
+}
+.oc-src.connecting .oc-dot,
+.oc-src.error .oc-dot {
+    background: var(--oc-warn);
+}
+
+/* alerts */
+.oc-alert-row {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 8px;
+    border: 1px solid var(--vela-border-faint, #1a2030);
+    border-radius: 8px;
+    margin-bottom: 4px;
+}
+.oc-alert-row.off {
+    opacity: 0.6;
+}
+.oc-alert-log {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 11.5px;
+    max-height: 200px;
+    overflow: auto;
+}
+
+/* replay strip */
+.oc-replay {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    padding: 6px 10px;
+    border-top: 1px solid var(--vela-border, #262c40);
+    background: linear-gradient(90deg, rgba(37, 160, 145, 0.14), transparent 60%), var(--vela-bg, #041111);
+    color: var(--vela-fg, #e6e9f2);
+    font-size: 12.5px;
+}
+.oc-replay-title {
+    margin-right: 6px;
+}
+.oc-replay-status {
+    margin-left: auto;
+    color: var(--vela-fg-muted, #8a93ad);
+}
+
+/* strategy tester */
+.oc-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 6px;
+}
+.oc-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px;
+    border-radius: 8px;
+    background: var(--vela-surface, #121725);
+}
+.oc-metric span {
+    font-size: 11px;
+    color: var(--vela-fg-muted, #8a93ad);
+}
+.oc-metric b {
+    font-variant-numeric: tabular-nums;
+}
+.oc-equity {
+    width: 100%;
+    height: 110px;
+}
+.oc-equity-line {
+    fill: none;
+    stroke-width: 1.6;
+}
+.oc-equity-line.up {
+    stroke: var(--oc-up);
+}
+.oc-equity-line.down {
+    stroke: var(--oc-down);
+}
+.oc-equity-area {
+    fill: rgba(37, 160, 145, 0.14);
+}
+.oc-equity-base {
+    stroke: var(--vela-fg-faint, #59617a);
+    stroke-dasharray: 3 3;
+    stroke-width: 0.8;
+}
+.oc-props {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 6px;
+}
+.oc-table-wrap {
+    max-height: 340px;
+    overflow: auto;
+}
+.oc-trades {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+}
+.oc-trades th,
+.oc-trades td {
+    padding: 4px 6px;
+    border-bottom: 1px solid var(--vela-border-faint, #1a2030);
+    text-align: left;
+    white-space: nowrap;
+}
+.oc-trades th {
+    position: sticky;
+    top: 0;
+    background: var(--vela-bg, #0b0e17);
+    color: var(--vela-fg-muted, #8a93ad);
+    font-weight: 500;
+}
+
+/* ══ Brand button and toolbar icons ════════════════════════════════════════════════════
+   Vela draws rail icons at 16–18 px in its muted ink; TradingView's read bigger and brighter.
+   Vela's chrome CSS lives in @layer vela.chrome, so these unlayered rules win over it (hover
+   and active states are restated); the drawing bar's inline width and color need !important. */
+.vela-widget-topbar [data-action-id='oc.brand'] {
+    gap: 8px;
+    padding: 0 10px 0 6px;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+}
+html[data-oc-theme='light'] .vela-widget-topbar [data-action-id='oc.brand'] {
+    color: #000000;
+}
+.vela-widget-topbar .vela-widget-action-left[data-action-id='oc.brand'] .vela-icon {
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
+}
+.vela-widget-topbar .vela-widget-tool {
+    width: 34px;
+    color: var(--vela-fg);
+}
+.vela-widget-topbar .vela-widget-tool:hover:not(:disabled),
+.vela-widget-topbar .vela-widget-tool[data-active='1'] {
+    color: var(--vela-fg-bright);
+}
+.vela-widget-topbar .vela-widget-tool .vela-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+}
+.vela-widget-topbar .vela-widget-action-left .vela-icon,
+.vela-widget-topbar .vela-widget-indicators .vela-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+}
+.vela-sidebar .vela-sidebar-btn {
+    width: 36px;
+    height: 36px;
+    font-size: 22px;
+    color: var(--vela-fg);
+}
+.vela-sidebar .vela-sidebar-btn:hover,
+.vela-sidebar .vela-sidebar-btn[data-active='1'] {
+    color: var(--vela-fg-bright);
+}
+.vela-dtb {
+    color: var(--vela-fg) !important;
+}
+.vela-dtb:not([data-collapsed='1']) {
+    width: 52px !important;
+}
+.vela-dtb:not([data-collapsed='1']) .vela-dtb-cell,
+.vela-dtb:not([data-collapsed='1']) .vela-dtb-btn {
+    height: 38px;
+}
+.vela-dtb:not([data-collapsed='1']) .vela-dtb-icon {
+    width: 36px;
+    height: 38px;
+}
+.vela-dtb:not([data-collapsed='1']) .vela-dtb-hit {
+    width: 32px;
+    height: 32px;
+}
+.vela-dtb:not([data-collapsed='1']) .vela-dtb-hit--arrow {
+    width: 11px;
+}
+.vela-dtb:not([data-collapsed='1']) .vela-dtb-icon .vela-dtb-hit > span,
+.vela-dtb:not([data-collapsed='1']) .vela-dtb-btn .vela-dtb-hit > span {
+    width: 24px !important;
+    height: 24px !important;
+}
+
+/* ══ Chart watermark: the Outliners logo above Vela's «SYMBOL · timeframe» (src/app/watermark.ts) ══
+   The logo is filled with currentColor inside Vela's .vela-watermark, so it shares the mark's
+   color (white on dark, black on light) and its faintness. Width only: the height follows the
+   logo's own proportions, which the PNG export relies on to draw it undistorted. */
+.vela-watermark > .oc-wm-logo {
+    display: block;
+    flex: none;
+    width: min(42%, 440px);
+    height: auto;
+    aspect-ratio: 404.61 / 142.24;
+    margin-bottom: 0.3em;
+}
+/* The watermark toggle hides the mark: the logo goes with it (the replay line may stay). */
+.vela-watermark > .oc-wm-logo:has(+ span[hidden]) {
+    display: none;
+}
