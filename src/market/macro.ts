@@ -6,6 +6,8 @@
 // provider turns them into bars on the requested timeframe's grid. A monthly or daily value
 // holds until the next one is published (no gaps, like TradingView's `gaps_off`), and
 // open = high = low = close, since there is one value per period.
+import { api } from '../cloud/api';
+import { CLOUD } from '../cloud/config';
 import type { BarRange, DataProvider, OHLCV, ProviderInfo, SymbolDescriptor, SymbolInfo } from '@luxalgo/vela';
 import { workspace } from '../app/app';
 import { FX_CURRENCIES, M2_BY_CODE, M2_SERIES, MACRO_PREFIXES, parseFxPair } from './macro-catalog';
@@ -70,9 +72,16 @@ function loadSeries(kind: Kind, code: string): Promise<Point[]> {
     if (hit && Date.now() < hit.until) return hit.promise;
     const entry = { until: Date.now() + CLIENT_TTL, promise: Promise.resolve<Point[]>([]) };
     entry.promise = (async () => {
-        const res = await fetch(`/api/macro/${kind}/${code}`);
-        const body = (await res.json().catch(() => ({}))) as { points?: Point[]; stale?: boolean; source?: string; error?: string };
-        if (!res.ok || !Array.isArray(body.points)) throw new Error(body.error ?? `el servidor local respondió ${res.status}`);
+        // Outliners mode: the same series from Outliners' backend (src/cloud/config.ts).
+        const body: { points?: Point[]; stale?: boolean; source?: string; error?: string } = CLOUD
+            ? await api<{ points?: Point[]; stale?: boolean }>(`/macro/${kind}/${code}`)
+            : await (async () => {
+                  const res = await fetch(`/api/macro/${kind}/${code}`);
+                  const b = (await res.json().catch(() => ({}))) as { points?: Point[]; stale?: boolean; source?: string; error?: string };
+                  if (!res.ok) throw new Error(b.error ?? `el servidor local respondió ${res.status}`);
+                  return b;
+              })();
+        if (!Array.isArray(body.points)) throw new Error(body.error ?? 'respuesta sin datos');
         if (body.stale) report('stale', seriesLabel(kind, code));
         return body.points;
     })();

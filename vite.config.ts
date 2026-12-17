@@ -50,10 +50,27 @@ function velaPinetsWorker(): Plugin {
     };
 }
 
-export default defineConfig({
+/**
+ * App name in index.html: «Outliners Charts» locally, «Outliners View» in the Outliners build.
+ */
+function appIdentity(outliners: boolean): Plugin {
+    const [title, subtitle] = outliners ? ['Outliners View', 'View'] : ['Outliners Charts', 'Charts'];
+    return {
+        name: 'oc-app-identity',
+        transformIndexHtml: (html) => html.replaceAll('%OC_APP_TITLE%', title).replaceAll('%OC_APP_SUBTITLE%', subtitle),
+    };
+}
+
+// `vite build --mode outliners` (npm run build:outliners) builds the app that the Outliners
+// platform serves at /ov-app/ as «Outliners View» (state in the user's account, alerts on the
+// server, M2/FX from Outliners' backend): see src/cloud/config.ts.
+export default defineConfig(({ mode }) => ({
+    base: mode === 'outliners' ? '/ov-app/' : '/',
     // macroData: M2 and exchange rates for ECONOMICS:/FX:/FX_IDC: symbols (server/macro.ts).
-    plugins: [velaPinetsWorker(), macroData()],
+    plugins: [velaPinetsWorker(), macroData(), appIdentity(mode === 'outliners')],
     define: {
+        'import.meta.env.VITE_OUTLINERS_CLOUD': JSON.stringify(mode === 'outliners' ? '1' : ''),
+        'import.meta.env.VITE_OUTLINERS_API': JSON.stringify('/api/outliners-view'),
         __APP_VERSION__: JSON.stringify(readVersion('./package.json')),
         __PINETS_VERSION__: JSON.stringify(versionOf('pinets')),
         __VELA_VERSION__: JSON.stringify(versionOf('@luxalgo/vela')),
@@ -64,4 +81,4 @@ export default defineConfig({
     preview: { port: 5173, strictPort: true, host: '127.0.0.1' },
     worker: { format: 'es' },
     build: { target: 'es2022', chunkSizeWarningLimit: 12000, sourcemap: false },
-});
+}));

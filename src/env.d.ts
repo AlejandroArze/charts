@@ -10,3 +10,9 @@ declare module 'virtual:vela-pinets-worker' {
     const code: string;
     export default code;
 }
+
+interface ImportMetaEnv {
+    /** '1' in the Outliners build (vite.config.ts, mode `outliners`). */
+    readonly VITE_OUTLINERS_CLOUD: string;
+    readonly VITE_OUTLINERS_API: string;
+}

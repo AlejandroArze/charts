@@ -2,10 +2,14 @@
 // desktop notifications, a sound and an in-app log; indicator alerts (alertcondition/alert)
 // raised by the chart's scripts are forwarded to the same notifications. Alerts only run while
 // the app is open: there is no server.
+// In Outliners mode (src/cloud/config.ts) the price alerts belong to the user's account and the
+// Outliners servers evaluate them (they notify with the app closed); see src/cloud/alerts.ts.
 import { registerSidePanel, registerWidgetAction, type WidgetContext } from '@luxalgo/vela/plugin';
 import { Emitter, load, save, uid } from '../app/storage';
+import { eventsToLog, fetchAlerts, hydratedAlertsJson, initialEventId, uploadAlerts, type AlertsPayload, type CloudAlertEvent } from '../cloud/alerts';
+import { CLOUD } from '../cloud/config';
 import { btn, fmtDate, h, icon } from '../app/ui';
-import { demand, normalizeSymbol, quoteChanged, quotes } from '../market/feed';
+import { demand, normalizeSymbol, parseSymbol, quoteChanged, quotes } from '../market/feed';
 import { formatPrice, symbolParts } from '../watchlist/panel';
 
 export type Condition = 'cross' | 'crossUp' | 'crossDown' | 'above' | 'below';
@@ -44,6 +48,77 @@ function commit(): void {
     save('alerts', alerts);
     demand('alerts', alerts.filter((a) => a.active).map((a) => a.symbol));
     alertsChanged.emit();
+    if (CLOUD && !applyingServer) scheduleUpload();
+}
+
+// ── Outliners mode: the account's list, evaluated by the server ─────────────────────────
+
+let applyingServer = false;
+/** Bumped by every local change: an answer for an older revision is ignored (a newer upload follows). */
+let localRev = 0;
+let uploadTimer = 0;
+let uploadQueue: Promise<void> = Promise.resolve();
+let lastEventId = 0;
+/** Alert id → when the local evaluation showed its toast (the server event that follows is not repeated). */
+const shownLocally = new Map<string, number>();
+
+function applyServer(data: AlertsPayload, rev: number): void {
+    announce(data.events);
+    if (rev !== localRev) return;
+    applyingServer = true;
+    try {
+        alerts = data.alerts.map((a) => ({ ...a }));
+        logEntries = eventsToLog(data.events);
+        commit();
+    } finally {
+        applyingServer = false;
+    }
+}
+
+function scheduleUpload(): void {
+    localRev++;
+    window.clearTimeout(uploadTimer);
+    uploadTimer = window.setTimeout(() => {
+        uploadQueue = uploadQueue.then(upload);
+    }, 600);
+}
+
+async function upload(): Promise<void> {
+    const rev = localRev;
+    try {
+        applyServer(await uploadAlerts(exportAlerts()), rev);
+    } catch (err) {
+        toastFn?.(`No se pudieron guardar las alertas en tu cuenta: ${err instanceof Error ? err.message : String(err)}`, 'error');
+        // Back to the account's list (the change was rejected or could not be sent).
+        await poll(true);
+    }
+}
+
+async function poll(force = false): Promise<void> {
+    if (!force && document.visibilityState !== 'visible') return;
+    const rev = localRev;
+    try {
+        applyServer(await fetchAlerts(), rev);
+    } catch {
+        /* next round */
+    }
+}
+
+/** Toast + sound for alerts the server triggered since the last look (oldest first). */
+function announce(events: CloudAlertEvent[]): void {
+    for (const e of [...events].sort((a, b) => a.id - b.id)) {
+        if (e.id <= lastEventId) continue;
+        lastEventId = e.id;
+        if (Date.now() - (shownLocally.get(e.alertId) ?? 0) < 180_000) continue;
+        toastFn?.(`🔔 ${e.title}: ${e.body}`, 'info');
+        beep();
+    }
+}
+
+function startCloudAlerts(): void {
+    lastEventId = initialEventId();
+    window.setInterval(() => void poll(), 20_000);
+    document.addEventListener('visibilitychange', () => void poll());
 }
 
 export const exportAlerts = (): PriceAlert[] => alerts.map((a) => ({ ...a }));
@@ -58,9 +133,14 @@ export function createAlert(symbol: string, condition: Condition, level: number,
     const a: PriceAlert = { id: uid('a'), symbol: normalizeSymbol(symbol), condition, level, once, active: true, createdAt: Date.now(), note };
     alerts.unshift(a);
     commit();
-    void ensurePermission();
+    // Outliners mode: system notifications come from Outliners (push / web push).
+    if (!CLOUD) void ensurePermission();
     return a;
 }
+
+/** Price alerts need live quotes: Binance (spot and perpetuals), Coinbase or Hyperliquid perpetuals. */
+export const canAlert = (symbol: string): boolean => parseSymbol(symbol) !== null;
+const NO_QUOTES = 'Las alertas de precio funcionan con símbolos de Binance, Coinbase o perpetuos de Hyperliquid.';
 
 async function ensurePermission(): Promise<void> {
     if ('Notification' in window && Notification.permission === 'default') {
@@ -135,6 +215,15 @@ function evaluate(symbol: string, price: number): void {
             }
         }
         if (!hit) continue;
+        if (CLOUD) {
+            // The server triggers it (and notifies); here only the immediate in-app toast.
+            if (Date.now() - (shownLocally.get(a.id) ?? 0) < 120_000) continue;
+            shownLocally.set(a.id, Date.now());
+            const p = symbolParts(a.symbol);
+            toastFn?.(`🔔 ${p.name} ${CONDITION_LABEL[a.condition].toLowerCase()} ${formatPrice(a.level)}: Precio: ${formatPrice(price)}${a.note ? ` · ${a.note}` : ''}`, 'info');
+            beep();
+            continue;
+        }
         a.triggeredAt = Date.now();
         if (a.once) a.active = false;
         const parts = symbolParts(a.symbol);
@@ -145,7 +234,12 @@ function evaluate(symbol: string, price: number): void {
 
 export function registerAlerts(): void {
     quoteChanged.on((q) => evaluate(q.symbol, q.price));
+    // Outliners mode: upload only if a backup import / reset changed the account's list at boot.
+    const fromAccount = !CLOUD || localStorage.getItem('oc.alerts') === hydratedAlertsJson();
+    applyingServer = fromAccount;
     commit();
+    applyingServer = false;
+    if (CLOUD) startCloudAlerts();
 
     // Right-click on the price pane → alert at that price.
     registerWidgetAction({
@@ -159,6 +253,7 @@ export function registerAlerts(): void {
             const price = ctx.pointer?.price;
             if (typeof price !== 'number') return;
             const sym = normalizeSymbol(ctx.symbol);
+            if (CLOUD && !canAlert(sym)) return ctx.toast(NO_QUOTES, 'error');
             const level = Number(price.toPrecision(8));
             createAlert(sym, 'cross', level, true);
             ctx.toast(`Alerta creada: ${symbolParts(sym).name} cruza ${formatPrice(level)}`, 'success');
@@ -199,6 +294,7 @@ export function registerAlerts(): void {
                 const sym = symInput.value.trim();
                 if (!/^[A-Za-z]+:.+/.test(sym)) return ctx.toast('Símbolo inválido (formato PROVEEDOR:TICKER)', 'error');
                 if (!Number.isFinite(level) || level <= 0) return ctx.toast('Precio inválido', 'error');
+                if (CLOUD && !canAlert(sym)) return ctx.toast(NO_QUOTES, 'error');
                 createAlert(sym, condSel.value as Condition, level, freqSel.value === 'once', noteInput.value.trim() || undefined);
                 levelInput.value = '';
                 noteInput.value = '';
@@ -219,12 +315,16 @@ export function registerAlerts(): void {
             );
             const list = h('div.oc-list', { 'data-testid': 'alert-list' });
             const logEl = h('div.oc-alert-log');
-            const info = h('div.oc-note', {}, icon('oc-alert'), h('span', { text: 'Las alertas se evalúan en este navegador: solo funcionan mientras Outliners Charts esté abierto. También puedes crear una alerta con clic derecho sobre el gráfico.' }));
-            const indRow = h('label.oc-check', {}, indToggle, h('span', { text: 'Notificar también las alertas de los indicadores (alertcondition / alert)' }));
+            const info = h('div.oc-note', {}, icon('oc-alert'), h('span', { text: CLOUD
+                ? 'Tus alertas de precio se guardan en tu cuenta y las evalúan los servidores de Outliners: te avisan con una notificación aunque cierres la app (activa las notificaciones de Outliners en este navegador o en la app). También puedes crear una alerta con clic derecho sobre el gráfico.'
+                : 'Las alertas se evalúan en este navegador: solo funcionan mientras Outliners Charts esté abierto. También puedes crear una alerta con clic derecho sobre el gráfico.' }));
+            const indRow = h('label.oc-check', {}, indToggle, h('span', { text: CLOUD
+                ? 'Notificar también las alertas de los indicadores (alertcondition / alert; solo con Outliners View abierto)'
+                : 'Notificar también las alertas de los indicadores (alertcondition / alert)' }));
             body.append(form, info, h('h4.oc-sub', { text: 'Alertas' }), list, indRow, h('h4.oc-sub', { text: 'Historial' }), logEl, h('div.oc-row', {}, permBtn));
 
             function paint(): void {
-                permBtn.style.display = 'Notification' in window && Notification.permission !== 'granted' ? '' : 'none';
+                permBtn.style.display = !CLOUD && 'Notification' in window && Notification.permission !== 'granted' ? '' : 'none';
                 list.replaceChildren();
                 if (!alerts.length) list.append(h('div.oc-empty', { text: 'No hay alertas.' }));
                 for (const a of alerts) {

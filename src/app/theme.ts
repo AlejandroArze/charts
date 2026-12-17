@@ -1,5 +1,6 @@
 // Visual identity: Outliners dark/light themes (Vela's theme registry), the brand button and
 // the theme toggle in the topbar, and the "Acerca de" dialog with versions and attributions.
+import { APP_NAME, CLOUD, SOURCE_URL } from '../cloud/config';
 import { createTheme, registerTheme } from '@luxalgo/vela';
 import { registerWidgetAction, type WidgetContext } from '@luxalgo/vela/plugin';
 import { Dialog } from '@luxalgo/vela/ui';
@@ -61,8 +62,8 @@ function aboutDialog(ctx: WidgetContext): void {
     const body = document.createElement('div');
     body.className = 'oc-about';
     body.innerHTML = `
-      <div class="oc-about-head"><span class="oc-about-logo"></span><div><b>Outliners Charts</b><small>v${VERSIONS.app} · uso personal, no comercial</small></div></div>
-      <p>Plataforma personal de análisis técnico. Datos de mercado públicos de Binance, Coinbase y Hyperliquid (sin claves de API).</p>
+      <div class="oc-about-head"><span class="oc-about-logo"></span><div><b>${APP_NAME}</b><small>v${VERSIONS.app} · ${CLOUD ? 'parte de la plataforma Outliners' : 'uso personal, no comercial'}</small></div></div>
+      <p>${CLOUD ? 'Análisis técnico dentro de Outliners' : 'Plataforma personal de análisis técnico'}. Datos de mercado públicos de Binance, Coinbase y Hyperliquid (sin claves de API).</p>
       <table class="oc-kv">
         <tr><td>Motor de gráficos</td><td>Vela™ ${VERSIONS.vela} (LuxAlgo, Apache-2.0)</td></tr>
         <tr><td>Motor de scripts</td><td>PineTS ${VERSIONS.pinets} (LuxAlgo, AGPL-3.0)</td></tr>
@@ -71,8 +72,9 @@ function aboutDialog(ctx: WidgetContext): void {
       </table>
       <p class="oc-muted">Gráficos con tecnología <a href="https://velacharts.dev" target="_blank" rel="noopener noreferrer">Vela™</a>.
       Pine Script® es una marca de TradingView, Inc.; esta aplicación no está afiliada a TradingView ni a LuxAlgo.
-      Las señales de los indicadores de ejemplo son ejemplos técnicos, no recomendaciones de inversión.</p>`;
-    const dlg = new Dialog({ title: 'Acerca de Outliners Charts', content: body, host: ctx.host, closeOnBackdrop: true, onOpenChange: (o) => !o && setTimeout(() => dlg.destroy(), 300) });
+      Las señales de los indicadores de ejemplo son ejemplos técnicos, no recomendaciones de inversión.</p>
+      <p class="oc-muted">Software libre bajo la licencia GNU AGPL-3.0: <a href="${SOURCE_URL}" target="_blank" rel="noopener noreferrer">código fuente</a>.</p>`;
+    const dlg = new Dialog({ title: `Acerca de ${APP_NAME}`, content: body, host: ctx.host, closeOnBackdrop: true, onOpenChange: (o) => !o && setTimeout(() => dlg.destroy(), 300) });
     dlg.show();
 }
 

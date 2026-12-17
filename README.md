@@ -89,6 +89,24 @@ Licencias: [docs/LICENCIAS.md](docs/LICENCIAS.md)
 7. *Guardar* en **Mis indicadores**.
 8. Cerrar el navegador, volver a abrir <http://localhost:5173>: todo sigue ahí.
 
+## Modo Outliners («Outliners View»)
+
+La misma app se sirve dentro de la plataforma Outliners como **Outliners View** (web y app
+móvil). `npm run build:outliners` compila ese modo (`vite build --mode outliners`, base
+`/ov-app/`), y Outliners lo integra con su script `scripts/outliners-view/build.mjs` a partir
+de un commit de este repositorio. En ese modo:
+
+- el estado (gráficos, dibujos, scripts, listas, preferencias) se guarda en la cuenta de
+  Outliners en vez de solo en el navegador (`src/cloud/sync.ts`);
+- las alertas de precio las evalúan los servidores de Outliners y avisan con una notificación
+  aunque la app esté cerrada (`src/cloud/alerts.ts`);
+- el M2 y los tipos de cambio salen del backend de Outliners, con el mismo núcleo
+  `server/macro-core.ts` que usa el servidor local.
+
+Localmente (`INICIAR.bat`, `npm run dev`) nada de esto se activa: la app funciona igual que siempre.
+Como la app incluye componentes AGPL, el «Acerca de» enlaza este repositorio, que es el código
+fuente de lo que corre en Outliners.
+
 ## Pruebas automáticas
 
 ```bash
